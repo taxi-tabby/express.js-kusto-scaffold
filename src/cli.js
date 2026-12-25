@@ -13,7 +13,7 @@ export function parseArgs(argv) {
     install: true,
     git: true,
     pm: null,
-    ref: 'main',
+    ref: 'template',
     yes: false,
     help: false,
     version: false,
@@ -63,7 +63,7 @@ Options:
   --no-install          skip dependency installation
   --no-git              skip git initialization
   --pm <npm|pnpm|yarn>  force a package manager (default: auto-detect)
-  --ref <branch|tag>    template git ref to download (default: main)
+  --ref <branch|tag>    template git ref to download (default: template)
   -y, --yes             accept all defaults, no prompts
   -h, --help            show this help
   -v, --version         print version

@@ -26,7 +26,7 @@ create-kusto-app [directory] [options]
   --no-install          skip dependency installation
   --no-git              skip git initialization
   --pm <npm|pnpm|yarn>  force a package manager (default: auto-detect)
-  --ref <branch|tag>    template git ref to download (default: main)
+  --ref <branch|tag>    template git ref to download (default: template)
   -y, --yes             accept all defaults, no prompts
   -h, --help            show help
   -v, --version         print version
@@ -34,7 +34,9 @@ create-kusto-app [directory] [options]
 
 ## What you get
 
-- The Express.js-Kusto backend framework (TypeScript, convention-based routing, multi-DB Prisma, CRUD generator).
+- An Express.js-Kusto backend (TypeScript, convention-based routing, multi-DB Prisma, CRUD generator).
+  The framework is installed from npm as `@expressjs-kusto/core`, so the project contains only your own
+  code in `src/app`. Update it with `npm install @expressjs-kusto/core@latest`.
 - Optionally, a minimal working React page wired through the `@expressjs-kusto/react` extension. Its
   dependencies (`react`, `react-dom`, `react-router-dom`, `lucide-react`, `@expressjs-kusto/react`) are
   pinned to their latest published versions at scaffold time — if the npm registry is unreachable, the
@@ -42,7 +44,12 @@ create-kusto-app [directory] [options]
 
 ## Requirements
 
-Node.js >= 20.
+Node.js >= 20.19.
+
+## Template
+
+The template is the `template` branch of the framework repository, which is updated with every framework
+release. Use `--ref template-beta` for the latest beta.
 
 ## License
 

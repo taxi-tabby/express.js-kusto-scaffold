@@ -36,20 +36,28 @@ export async function applyLatestReactVersions(pkg, resolveLatest) {
   return { ...pkg, dependencies };
 }
 
+// Serializes `pkg` with the indentation and final newline of `source`, so the
+// template's own formatting check still passes in the new project.
+function formatLike(source, pkg) {
+  const indent = /^\{\r?\n([ \t]+)/.exec(source)?.[1] ?? 2;
+  return JSON.stringify(pkg, null, indent) + (source.endsWith('\n') ? '\n' : '');
+}
+
 async function fileExists(path) {
   try { await access(path); return true; } catch { return false; }
 }
 
 export async function transform(ctx, { resolveLatest } = {}) {
   const pkgPath = join(ctx.targetDir, 'package.json');
-  let pkg = JSON.parse(await readFile(pkgPath, 'utf8'));
+  const source = await readFile(pkgPath, 'utf8');
+  let pkg = JSON.parse(source);
   pkg = rewritePackageJson(pkg, ctx.projectName);
   if (ctx.extensions.includes('react')) {
     if (resolveLatest) pkg = await applyLatestReactVersions(pkg, resolveLatest);
   } else {
     pkg = pruneReactDeps(pkg);
   }
-  await writeFile(pkgPath, JSON.stringify(pkg, null, 2) + '\n');
+  await writeFile(pkgPath, formatLike(source, pkg));
 
   const envTemplate = join(ctx.targetDir, '.env.template');
   if (await fileExists(envTemplate)) {

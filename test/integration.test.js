@@ -96,3 +96,16 @@ test('non-empty target dir is rejected', async () => {
   const code = await run([target, '-y', '--no-install', '--no-git'], { downloader: makeFakeDownloader(), runner: noopRunner });
   assert.equal(code, 1);
 });
+
+test('next steps include the install command when the install failed', async (t) => {
+  const base = await mkdtemp(join(tmpdir(), 'cka-int-'));
+  const target = join(base, 'offline-app');
+  const lines = [];
+  const write = process.stdout.write.bind(process.stdout);
+  t.mock.method(process.stdout, 'write', (chunk, ...rest) => { lines.push(String(chunk)); return write(chunk, ...rest); });
+  const runner = async (cmd) => { if (cmd === 'npm') throw new Error('registry down'); };
+  const code = await run([target, '-y', '--pm', 'npm', '--no-git'], { downloader: makeFakeDownloader(), runner });
+  assert.equal(code, 0);
+  const output = lines.join('');
+  assert.match(output.slice(output.indexOf('Next steps')), /npm install/);
+});

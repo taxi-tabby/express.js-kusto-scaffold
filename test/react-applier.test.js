@@ -32,3 +32,13 @@ test('apply writes activation + sample page files', async () => {
   assert.match(route, /GET_REACT\('Home'/);
   assert.match(route, /export default router\.build\(\)/);
 });
+
+test('generated files use the 4-space indentation of the template', async () => {
+  const dir = await mkdtemp(join(tmpdir(), 'cka-react-'));
+  await apply({ targetDir: dir });
+  for (const file of ['src/app/extensions/react.ts', 'src/app/views/Home.tsx', 'src/app/routes/app/route.ts']) {
+    for (const line of (await readFile(join(dir, file), 'utf8')).split('\n')) {
+      assert.equal(/^ */.exec(line)[0].length % 4, 0, `${file}: ${line}`);
+    }
+  }
+});
