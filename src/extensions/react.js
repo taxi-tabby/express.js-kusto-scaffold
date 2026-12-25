@@ -14,18 +14,18 @@ declare module '@lib/http/routing/expressRouter' {
 }
 
 export default react({
-    ssr: true
+    ssr: true,
 });
 `;
 
 const HOME_PAGE = `// src/app/views/Home.tsx — minimal default-exported page (SSR-safe).
 export default function Home() {
-  return (
-    <main style={{ fontFamily: 'system-ui', padding: '2rem' }}>
-      <h1>It works 🎉</h1>
-      <p>Your Express.js-Kusto app is rendering React. Edit src/app/views/Home.tsx.</p>
-    </main>
-  );
+    return (
+        <main style={{ fontFamily: 'system-ui', padding: '2rem' }}>
+            <h1>It works 🎉</h1>
+            <p>Your Express.js-Kusto app is rendering React. Edit src/app/views/Home.tsx.</p>
+        </main>
+    );
 }
 `;
 

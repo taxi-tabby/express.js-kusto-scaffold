@@ -5,7 +5,7 @@
   "type": "module",
   "bin": { "create-kusto-app": "bin/cli.js" },
   "files": ["bin", "src", "README.md"],
-  "engines": { "node": ">=20" },
+  "engines": { "node": ">=20.19" },
   "scripts": {
     "test": "node --test",
     "login": "npm login",

@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { parseArgs } from '../src/cli.js';
+import { parseArgs, HELP_TEXT } from '../src/cli.js';
 
 test('defaults: no args', () => {
   const o = parseArgs([]);
@@ -9,7 +9,7 @@ test('defaults: no args', () => {
   assert.equal(o.install, true);
   assert.equal(o.git, true);
   assert.equal(o.pm, null);
-  assert.equal(o.ref, 'main');
+  assert.equal(o.ref, 'template');
   assert.equal(o.yes, false);
 });
 
@@ -35,4 +35,8 @@ test('--ref without a value throws', () => {
 test('help/version aliases both parse', () => {
   assert.equal(parseArgs(['-h']).help, true);
   assert.equal(parseArgs(['--version']).version, true);
+});
+
+test('help text states the actual default template ref', () => {
+  assert.match(HELP_TEXT, new RegExp(`--ref .*default: ${parseArgs([]).ref}\\)`));
 });

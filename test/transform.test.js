@@ -87,3 +87,13 @@ test('transform with react but no resolver: keeps template react deps (no networ
   const pkg = JSON.parse(await readFile(join(dir, 'package.json'), 'utf8'));
   assert.equal(pkg.dependencies.react, '^19.2.7');
 });
+
+test('transform keeps the indentation and final newline of the template package.json', async () => {
+  for (const [indent, eol] of [[4, '\n'], [2, '\n'], ['\t', ''], [4, '']]) {
+    const dir = await mkdtemp(join(tmpdir(), 'cka-tf-'));
+    await writeFile(join(dir, 'package.json'), JSON.stringify(basePkg(), null, indent) + eol);
+    await transform({ targetDir: dir, projectName: 'my-app', extensions: ['react'] });
+    const text = await readFile(join(dir, 'package.json'), 'utf8');
+    assert.equal(text, JSON.stringify(rewritePackageJson(basePkg(), 'my-app'), null, indent) + eol);
+  }
+});

@@ -52,9 +52,9 @@ export async function run(argv, deps = {}) {
       await ext.apply({ targetDir: resolved.targetDir, projectName: resolved.projectName });
     }
 
-    await finalize({ targetDir: resolved.targetDir, pm: resolved.pm, install: resolved.install, git: resolved.git }, deps.runner);
+    const { installed } = await finalize({ targetDir: resolved.targetDir, pm: resolved.pm, install: resolved.install, git: resolved.git }, deps.runner);
 
-    printNextSteps(resolved);
+    printNextSteps(resolved, installed);
     return 0;
   } catch (err) {
     log.error(err.message);
@@ -62,9 +62,9 @@ export async function run(argv, deps = {}) {
   }
 }
 
-function printNextSteps(resolved) {
+function printNextSteps(resolved, installed) {
   log.success('Done! Next steps:');
   log.info(`  cd ${resolved.projectName}`);
-  if (!resolved.install) log.info(`  ${resolved.pm} install`);
+  if (!installed) log.info(`  ${resolved.pm} install`);
   log.info(`  ${resolved.pm === 'npm' ? 'npm run' : resolved.pm} dev`);
 }
