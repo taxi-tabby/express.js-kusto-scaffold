@@ -1,5 +1,6 @@
 import { readFile, writeFile, copyFile, access } from 'node:fs/promises';
 import { join } from 'node:path';
+import { getExtension } from './extensions/registry.js';
 import { log } from './utils/log.js';
 
 export const REACT_DEP_KEYS = ['react', 'react-dom', 'react-router-dom', 'lucide-react', '@expressjs-kusto/react'];
@@ -36,6 +37,22 @@ export async function applyLatestReactVersions(pkg, resolveLatest) {
   return { ...pkg, dependencies };
 }
 
+// Adds the packages of the chosen extensions, caret-pinned to their latest published
+// version, or with the range the extension brings along if that cannot be fetched.
+export async function addExtensionDeps(pkg, extensionIds, resolveLatest) {
+  const added = extensionIds.flatMap((id) => Object.entries(getExtension(id)?.dependencies ?? {}));
+  if (added.length === 0) return pkg;
+  const dependencies = { ...(pkg.dependencies ?? {}) };
+  for (const [name, fallback] of added) {
+    const latest = await resolveLatest?.(name);
+    if (resolveLatest && !latest) log.warn(`Could not fetch latest version for ${name}; using ${fallback}.`);
+    dependencies[name] = latest ? `^${latest}` : fallback;
+  }
+  // Sorted like npm does it, so that a later `npm install <package>` changes one line only.
+  const sorted = Object.entries(dependencies).sort(([a], [b]) => a.localeCompare(b, 'en'));
+  return { ...pkg, dependencies: Object.fromEntries(sorted) };
+}
+
 // Serializes `pkg` with the indentation and final newline of `source`, so the
 // template's own formatting check still passes in the new project.
 function formatLike(source, pkg) {
@@ -57,6 +74,7 @@ export async function transform(ctx, { resolveLatest } = {}) {
   } else {
     pkg = pruneReactDeps(pkg);
   }
+  pkg = await addExtensionDeps(pkg, ctx.extensions, resolveLatest);
   await writeFile(pkgPath, formatLike(source, pkg));
 
   const envTemplate = join(ctx.targetDir, '.env.template');

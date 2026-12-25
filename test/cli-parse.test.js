@@ -1,11 +1,12 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { parseArgs, HELP_TEXT } from '../src/cli.js';
+import { extensions } from '../src/extensions/registry.js';
 
 test('defaults: no args', () => {
   const o = parseArgs([]);
   assert.equal(o.targetDir, null);
-  assert.equal(o.react, null);
+  assert.equal(o.extensions, null);
   assert.equal(o.install, true);
   assert.equal(o.git, true);
   assert.equal(o.pm, null);
@@ -16,7 +17,7 @@ test('defaults: no args', () => {
 test('positional dir + flags', () => {
   const o = parseArgs(['my-app', '--react', '--no-install', '--no-git', '--pm', 'pnpm', '--ref', 'dev', '-y']);
   assert.equal(o.targetDir, 'my-app');
-  assert.equal(o.react, true);
+  assert.deepEqual(o.extensions, ['react']);
   assert.equal(o.install, false);
   assert.equal(o.git, false);
   assert.equal(o.pm, 'pnpm');
@@ -39,4 +40,15 @@ test('help/version aliases both parse', () => {
 
 test('help text states the actual default template ref', () => {
   assert.match(HELP_TEXT, new RegExp(`--ref .*default: ${parseArgs([]).ref}\\)`));
+});
+
+test('every extension has a flag, listed in the help text', () => {
+  for (const { id } of extensions) {
+    assert.deepEqual(parseArgs([`--${id}`]).extensions, [id]);
+    assert.match(HELP_TEXT, new RegExp(`^  --${id} `, 'm'));
+  }
+});
+
+test('extension flags combine, and a repeated one counts once', () => {
+  assert.deepEqual(parseArgs(['--socket', '--rate-limit', '--socket']).extensions, ['socket', 'rate-limit']);
 });

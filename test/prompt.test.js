@@ -30,3 +30,16 @@ test('prompts for missing values', async () => {
   assert.equal(r.install, false);
   assert.equal(r.git, false);
 });
+
+test('the extension question offers every extension, and a flag skips it', async () => {
+  let asked;
+  const prompter = async (questions) => { asked = questions; return { targetDir: 'x', pm: 'npm' }; };
+  await promptMissing(parseArgs([]), prompter);
+  assert.deepEqual(
+    asked.find((q) => q.name === 'extensions').choices.map((c) => c.value),
+    ['react', 'socket', 'schedule', 'queue', 'rate-limit', 'metrics'],
+  );
+  const r = await promptMissing(parseArgs(['--queue']), prompter);
+  assert.equal(asked.some((q) => q.name === 'extensions'), false);
+  assert.deepEqual(r.extensions, ['queue']);
+});
