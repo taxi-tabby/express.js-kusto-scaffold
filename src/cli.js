@@ -9,7 +9,7 @@ export function parseArgs(argv) {
   const o = {
     targetDir: null,
     projectName: null,
-    react: null,
+    extensions: null, // ids; null means not chosen yet
     install: true,
     git: true,
     pm: null,
@@ -21,8 +21,12 @@ export function parseArgs(argv) {
 
   for (let i = 0; i < argv.length; i++) {
     const a = argv[i];
+    const extension = registryExtensions.find((e) => a === `--${e.id}`);
+    if (extension) {
+      o.extensions = [...new Set([...(o.extensions ?? []), extension.id])];
+      continue;
+    }
     switch (a) {
-      case '--react': o.react = true; break;
       case '--no-install': o.install = false; break;
       case '--no-git': o.git = false; break;
       case '--pm': {
@@ -59,7 +63,7 @@ Usage:
   create-kusto-app [directory] [options]
 
 Options:
-  --react               enable the React extension
+${registryExtensions.map((e) => `  ${`--${e.id}`.padEnd(22)}${e.label}`).join('\n')}
   --no-install          skip dependency installation
   --no-git              skip git initialization
   --pm <npm|pnpm|yarn>  force a package manager (default: auto-detect)
@@ -75,7 +79,7 @@ export async function promptMissing(options, prompter = promptsLib) {
     return {
       targetDir: options.targetDir,
       projectName: basename(options.targetDir),
-      extensions: options.react ? ['react'] : [],
+      extensions: options.extensions ?? [],
       pm: options.pm ?? detectPackageManager(),
       install: options.install,
       git: options.git,
@@ -87,11 +91,12 @@ export async function promptMissing(options, prompter = promptsLib) {
   if (!options.targetDir) {
     questions.push({ type: 'text', name: 'targetDir', message: 'Project directory:', validate: (v) => (v && v.trim() ? true : 'Required') });
   }
-  if (options.react === null) {
+  if (options.extensions === null) {
     questions.push({
       type: 'multiselect', name: 'extensions', message: 'Enable extensions:',
       choices: registryExtensions.map((e) => ({ title: e.label, value: e.id })),
       hint: '- space to select, enter to confirm',
+      instructions: false,
     });
   }
   if (!options.pm) {
@@ -113,7 +118,7 @@ export async function promptMissing(options, prompter = promptsLib) {
   return {
     targetDir,
     projectName: basename(targetDir),
-    extensions: options.react === true ? ['react'] : options.react === false ? [] : (answers.extensions ?? []),
+    extensions: options.extensions ?? answers.extensions ?? [],
     pm: options.pm ?? answers.pm ?? detectPackageManager(),
     install: answers.install ?? options.install,
     git: answers.git ?? options.git,
