@@ -3,7 +3,7 @@ import { writeFileEnsured } from '../utils/fs.js';
 
 export const id = 'socket';
 export const label = 'WebSocket routes';
-export const dependencies = { '@expressjs-kusto/socket': '^0.1.0' };
+export const dependencies = { '@expressjs-kusto/socket': '^0.2.0' };
 
 const ACTIVATION = `import { socket } from '@expressjs-kusto/socket';
 import type { SocketHandlers, SocketRouteOptions } from '@expressjs-kusto/socket';

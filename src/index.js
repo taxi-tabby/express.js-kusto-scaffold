@@ -5,7 +5,6 @@ import { parseArgs, HELP_TEXT, promptMissing } from './cli.js';
 import { download } from './download.js';
 import { transform } from './transform.js';
 import { finalize } from './finalize.js';
-import { addShutdown } from './shutdown.js';
 import { resolveLatest as defaultResolveLatest } from './versions.js';
 import { getExtension } from './extensions/registry.js';
 import { isEmptyDir } from './utils/fs.js';
@@ -56,7 +55,6 @@ export async function run(argv, deps = {}) {
       log.step(`Applying extension: ${ext.label} ...`);
       await ext.apply({ targetDir: resolved.targetDir, projectName: resolved.projectName });
     }
-    await addShutdown({ targetDir: resolved.targetDir, extensions: resolved.extensions });
 
     const { installed } = await finalize({ targetDir: resolved.targetDir, pm: resolved.pm, install: resolved.install, git: resolved.git }, deps.runner);
 

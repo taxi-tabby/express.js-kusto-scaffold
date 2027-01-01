@@ -3,7 +3,7 @@ import { appendEnv, writeFileEnsured } from '../utils/fs.js';
 
 export const id = 'queue';
 export const label = 'Background task queue (Redis or PostgreSQL)';
-export const dependencies = { '@expressjs-kusto/queue': '^0.1.0' };
+export const dependencies = { '@expressjs-kusto/queue': '^0.2.0' };
 
 const ACTIVATION = `import { queue } from '@expressjs-kusto/queue';
 import example from '../tasks/example';

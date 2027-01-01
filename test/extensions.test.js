@@ -44,8 +44,9 @@ for (const [id, file] of Object.entries(ACTIVATION)) {
 }
 
 test('an extension keeps a known version when the registry is unreachable', async () => {
-  const p = await scaffold(['--socket'], async () => null);
-  assert.equal(p.pkg.dependencies['@expressjs-kusto/socket'], '^0.1.0');
+  const p = await scaffold(['--socket', '--schedule', '--queue'], async () => null);
+  // 0.2.0 is the first version that the template's app.shutdown() waits for.
+  for (const id of ['socket', 'schedule', 'queue']) assert.equal(p.pkg.dependencies[`@expressjs-kusto/${id}`], '^0.2.0');
 });
 
 test('no extension leaves src/index.ts and the env files alone', async () => {
@@ -64,25 +65,8 @@ test('metrics and queue add their settings to both env files, blank', async () =
   }
 });
 
-test('the server waits for exactly the chosen extensions when it stops, in one handler', async () => {
-  const cases = [
-    [['--schedule'], ['schedule'], 'Promise.all([jobs.stop(), app.drain()])'],
-    [['--queue'], ['queue'], 'Promise.all([tasks.stop(), app.drain()])'],
-    [['--socket'], ['socket'], 'Promise.all([app.drain()])'],
-    [['--socket', '--schedule', '--queue'], ['queue', 'schedule', 'socket'], 'Promise.all([tasks.stop(), jobs.stop(), app.drain()])'],
-  ];
-  for (const [flags, imported, wait] of cases) {
-    const text = await (await scaffold(flags)).read('src/index.ts');
-    assert.ok(text.startsWith(INDEX));
-    assert.deepEqual([...text.matchAll(/import\('\.\/app\/extensions\/(\w+)'\)/g)].map((m) => m[1]), imported);
-    assert.ok(text.includes(wait), text);
-    assert.equal(text.includes('sockets.clientCount'), flags.includes('--socket'));
-    assert.equal(text.match(/process\.on\('SIGTERM'/g).length, 1);
-  }
-});
-
-test('metrics and rate-limit need no shutdown handler', async () => {
-  const p = await scaffold(['--metrics', '--rate-limit']);
+test('no extension changes src/index.ts: the template stops the extensions itself', async () => {
+  const p = await scaffold(['--react', ...Object.keys(ACTIVATION).map((id) => `--${id}`)]);
   assert.equal(await p.read('src/index.ts'), INDEX);
 });
 
