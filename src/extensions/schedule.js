@@ -3,7 +3,7 @@ import { writeFileEnsured } from '../utils/fs.js';
 
 export const id = 'schedule';
 export const label = 'Scheduled jobs (cron)';
-export const dependencies = { '@expressjs-kusto/schedule': '^0.1.0' };
+export const dependencies = { '@expressjs-kusto/schedule': '^0.2.0' };
 
 const ACTIVATION = `import { schedule } from '@expressjs-kusto/schedule';
 import example from '../jobs/example';

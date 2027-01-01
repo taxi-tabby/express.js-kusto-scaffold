@@ -61,8 +61,7 @@ Each one is installed from npm in its latest version and activated in `src/app/e
 | `--rate-limit` | [`@expressjs-kusto/rate-limit`](https://github.com/taxi-tabby/express.js-kusto-ext-rate-limit) | nothing is limited yet; check `TRUST_PROXY` in `.env` |
 | `--metrics` | [`@expressjs-kusto/metrics`](https://github.com/taxi-tabby/express.js-kusto-ext-metrics) | `GET /metrics`, and `METRICS_TOKEN` in `.env`. Needs Node.js 22, 24 or 26+. |
 
-With `--socket`, `--schedule` or `--queue`, `src/index.ts` also gets a handler that finishes the work in progress when
-the server is stopped.
+When the server is stopped, `src/index.ts` of the template finishes the requests and the work of the extensions first.
 
 ## Requirements
 
