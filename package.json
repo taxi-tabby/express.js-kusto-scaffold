@@ -38,7 +38,7 @@
   "license": "ISC",
   "author": "rkdmf0000@gmail.com",
   "dependencies": {
-    "giget": "^1.2.3",
+    "giget": "^3.3.2",
     "picocolors": "^1.1.1",
     "prompts": "^2.4.2"
   }
